@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport SIN maximum-scale ni user-scalable: mejora comportamiento de permisos en Android -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuenta Palabras 🚀 - ¡Aprende Leyendo!</title>
+    <meta name="description" content="Aplicación para mejorar la fluidez lectora. Mide tus palabras por minuto.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CuentaPalabras">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Fondo animado -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Estrellas decorativas -->
+    <div class="stars" aria-hidden="true">
+        <span class="star s1">⭐</span>
+        <span class="star s2">🌟</span>
+        <span class="star s3">✨</span>
+        <span class="star s4">⭐</span>
+        <span class="star s5">🌟</span>
+    </div>
+
+    <main class="app">
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <div>
+                    <h1>Cuenta Palabras</h1>
+                    <p class="tagline">¡Leer es una aventura!</p>
+                </div>
+            </div>
+            <button class="btn-history-toggle" onclick="toggleHistoryView()" title="Ver historial">
+                🏆
+            </button>
+        </header>
+
+        <!-- VISTA PRINCIPAL -->
+        <div id="view-main">
+
+            <!-- Lectura en vivo -->
+            <section class="card step-card" id="step-recording">
+                <h2 class="step-title">🎤 ¡Lee en voz alta!</h2>
+
+                <!-- Cronómetro grande -->
+                <div class="timer-wrapper">
+                    <div class="timer-circle">
+                        <span id="timer" class="timer-text">00:00</span>
+                        <span class="timer-label">tiempo</span>
+                    </div>
+                    <div class="live-ppm">
+                        <span id="live-ppm" class="ppm-big">--</span>
+                        <span class="ppm-label">PPM en vivo</span>
+                    </div>
+                </div>
+
+                <!-- Indicador de micrófono -->
+                <div class="mic-status" id="mic-status">
+                    <div class="mic-icon" id="mic-icon">🎙️</div>
+                    <div class="mic-waves" id="mic-waves">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <span id="mic-text" class="mic-text">Presiona Comenzar</span>
+                </div>
+
+                <!-- Transcripción -->
+                <div class="transcript-box" id="transcript-box">
+                    <div id="transcript-highlight" class="transcript-highlight"></div>
+                </div>
+
+                <!-- Botones -->
+                <div class="big-controls">
+                    <button id="btn-start" class="big-btn btn-start" onclick="startSession()">
+                        <span class="btn-emoji">▶️</span>
+                        <span>¡Comenzar!</span>
+                    </button>
+                    <button id="btn-finish" class="big-btn btn-finish" onclick="finishSession()" disabled>
+                        <span class="btn-emoji">⏹️</span>
+                        <span>Finalizar</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Estadísticas en Vivo -->
+            <section class="stats-row" id="live-stats">
+                <div class="stat-chip">
+                    <span class="chip-icon">📝</span>
+                    <span id="stat-words" class="chip-val">0</span>
+                    <span class="chip-label">palabras</span>
+                </div>
+                <div class="stat-chip chip-accent">
+                    <span class="chip-icon">⚡</span>
+                    <span id="stat-wpm" class="chip-val">0</span>
+                    <span class="chip-label">PPM</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="chip-icon">⏱️</span>
+                    <span id="stat-time" class="chip-val">0s</span>
+                    <span class="chip-label">tiempo</span>
+                </div>
+            </section>
+
+        </div><!-- /view-main -->
+
+        <!-- VISTA RESULTADOS FINALES -->
+        <div id="view-results" class="hidden">
+            <section class="card results-card">
+                <div class="results-header">
+                    <span class="trophy">🏆</span>
+                    <h2>¡Lectura completada!</h2>
+                    <p class="results-date" id="results-date"></p>
+                </div>
+
+                <div class="ppm-hero">
+                    <span class="ppm-hero-num" id="result-ppm">0</span>
+                    <span class="ppm-hero-label">Palabras por Minuto</span>
+                    <div class="ppm-bar-wrap">
+                        <div class="ppm-bar" id="ppm-bar-fill"></div>
+                    </div>
+                    <p class="ppm-level" id="ppm-level-text"></p>
+                </div>
+
+                <div class="final-stats">
+                    <div class="final-stat">
+                        <span class="fs-icon">📝</span>
+                        <span class="fs-val" id="result-words">0</span>
+                        <span class="fs-label">Palabras leídas</span>
+                    </div>
+                    <div class="final-stat">
+                        <span class="fs-icon">⏱️</span>
+                        <span class="fs-val" id="result-time">0s</span>
+                        <span class="fs-label">Tiempo total</span>
+                    </div>
+                </div>
+
+                <div class="comparison-section">
+                    <h3 class="comparison-title">🎤 Lo que leíste</h3>
+                    <div class="comp-box">
+                        <p id="comp-transcript" class="comp-text"></p>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="big-btn btn-start" onclick="newSession()">
+                        <span class="btn-emoji">🔁</span>
+                        <span>¡Otra vez!</span>
+                    </button>
+                    <button class="big-btn btn-finish" onclick="showHistoryView()">
+                        <span class="btn-emoji">📊</span>
+                        <span>Mi historial</span>
+                    </button>
+                </div>
+            </section>
+        </div><!-- /view-results -->
+
+        <!-- VISTA HISTORIAL -->
+        <div id="view-history" class="hidden">
+            <section class="card">
+                <div class="history-header">
+                    <h2>📊 Mi historial</h2>
+                    <button class="btn-back" onclick="backToMain()">← Volver</button>
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+
+                <div id="history-list" class="history-list">
+                    <p class="empty-msg">Aún no hay registros. ¡Haz tu primera lectura!</p>
+                </div>
+
+                <button class="btn-clear" onclick="clearHistory()">🗑️ Borrar todo el historial</button>
+            </section>
+        </div><!-- /view-history -->
+
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('SW registrado'))
+                    .catch(err => console.log('Error SW:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
